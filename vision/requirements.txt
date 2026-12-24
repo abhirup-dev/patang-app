@@ -1,0 +1,2 @@
+torch==2.16.0
+ultralytics==8.4.255
