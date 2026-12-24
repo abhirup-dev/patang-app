@@ -16,3 +16,4 @@ captures/
 runs/
 android/app/Local.java
 *.nano.json
+*.decisions.json

@@ -1,10 +1,16 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="demo.patangphone" android:versionCode="3" android:versionName="0.3">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="demo.patangphone" android:versionCode="9" android:versionName="0.9">
 <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="35"/>
 <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
 <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
 <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"/>
 <uses-permission android:name="android.permission.INTERNET"/>
+<queries><intent><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent></queries>
 <application android:allowBackup="false" android:usesCleartextTraffic="false" android:label="Patang Live" android:theme="@android:style/Theme.Material.NoActionBar">
 <activity android:name=".Main" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity>
 <service android:name=".Guide" android:foregroundServiceType="mediaProjection" android:exported="false"/>
+<service android:name=".Record" android:foregroundServiceType="mediaProjection" android:exported="false"/>
+<service android:name=".Touches" android:label="Patang Live recorder" android:exported="true" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+ <intent-filter><action android:name="android.accessibilityservice.AccessibilityService"/></intent-filter>
+ <meta-data android:name="android.accessibilityservice" android:resource="@xml/touch"/>
+</service>
 </application></manifest>

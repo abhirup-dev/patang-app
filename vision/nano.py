@@ -28,11 +28,11 @@ with torch.serialization.safe_globals([
 torch.set_num_threads(4)
 for filename in sys.argv[2:]:
     path = Path(filename)
-    result = model.predict(path, device="cpu", imgsz=640, conf=.10, verbose=False)[0]
+    result = model.predict(path, device="cpu", imgsz=1280, conf=.30, verbose=False)[0]
     boxes = [dict(label=result.names[int(cls)], conf=round(score, 5), xyxy=coords)
              for *coords, score, cls in result.boxes.data.tolist()]
     boxes.sort(key=lambda b: (b["xyxy"][1], b["xyxy"][0]))
     path.with_suffix(".nano.json").write_text(json.dumps(
         dict(shape=result.orig_shape, speed=result.speed, boxes=boxes), indent=2))
     print(path, result.orig_shape, result.speed,
-          Counter(b["label"] for b in boxes if b["conf"] >= .25))
+          Counter(b["label"] for b in boxes if b["conf"] >= .30))

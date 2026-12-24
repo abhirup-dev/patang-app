@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark}body{margin:0;color:var(--foreground,#eceef4);font:14px/1.45 var(--font-sans,system-ui)}
+main{max-width:780px;margin:auto}header,nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+header{justify-content:space-between}b{font-size:16px}small{color:var(--muted-foreground,#9daabc)}
+button,summary{cursor:pointer}button{border:1px solid var(--border,#39404d);color:inherit;background:var(--card,#1c212c);border-radius:7px;padding:6px 9px;font:inherit}
+button[aria-pressed=true]{background:var(--primary,#97f4db);color:var(--primary-foreground,#112327)}
+nav{margin:12px 0}img{width:100%;max-width:650px;display:block;margin:auto;border-radius:9px}
+p{margin:8px 0}details{margin:8px 0;border-top:1px solid var(--border,#343945);padding:8px 0}
+pre{font:12px/1.55 var(--font-mono,monospace);white-space:pre-wrap;max-height:280px;overflow:auto}
+</style><main><header><b id="count"></b><small>POST · Sarvam /v2/systemone</small></header>
+<p>The arrow follows the bright content. Longer arrows mean more movement.</p>
+<nav></nav><p id="skipped"></p><img id="frame" alt="Selected Clef input, before and after"><p id="question"></p>
+<p id="why"></p><details><summary>Local diagnostics · excluded from request</summary><pre id="trace"></pre></details>
+<details><summary>Exact prompt and answer choices</summary><p id="state"></p><pre id="criteria"></pre></details>
+<details><summary>All questions · JSON</summary><pre id="questions"></pre></details></main>
+<script>
+const log=__TRACE__;const data=__PAYLOAD__, el=id=>document.getElementById(id), entries=Object.entries(data.questions);
+el('count').textContent='Clef  /  '+data.images.length+' images · '+entries.length+' questions';
+el('state').textContent=data.state;
+el('questions').textContent=JSON.stringify(data.questions,null,2);
+function show(i){
+ el('frame').src=data.images[i]; let [key,q]=entries[i];
+ const t=log.find(x=>x.image===i+1);
+ el('question').textContent='Contact '+t.contact+' at '+(t.down.ms/1000).toFixed(3)+' s  ·  Video frames at '+t.before_ms+' and '+t.after_ms+' ms';
+ el('why').textContent=t.click_ms.length?'Android click at '+t.click_ms[0]+' ms'+(t.page!==t.after_page?' · window changed at '+t.window_ms[0]+' ms':''):'No matched click · '+t.label.toLowerCase()+(t.label.startsWith('EST')?' (matched across both frames)':'');
+ if(t.reversal) el('why').textContent='Initial motion '+t.raw_flow+' · Net movement '+Math.abs(t.net_shift_px)+' px '+t.label.split(' ').pop().toLowerCase()+' across the displayed pair';
+ el('trace').textContent=JSON.stringify(t,null,2);
+ el('criteria').textContent=Object.entries(q.criteria).map(([k,v])=>k+'   '+v).join('\n');
+ document.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+}
+entries.forEach(([key],i)=>{let b=document.createElement('button');b.textContent=key.slice(1);b.onclick=()=>show(i);document.querySelector('nav').append(b)});
+el('skipped').textContent='Excluded from Clef · '+log.filter(t=>t.skip).map(t=>t.contact+' '+t.skip.toLowerCase()).join(' · ');
+if(entries.length) show(Math.max(0,entries.findIndex(([k])=>log.find(t=>t.reversal)?.contact===Number(k.slice(1)))));
+else el('frame').hidden=true;
+</script></html>

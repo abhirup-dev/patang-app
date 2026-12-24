@@ -16,7 +16,8 @@ for app in app; do
  mkdir -p "$d/classes"
  javac --release 11 -cp "$lib" -d "$d/classes" "$app"/*.java "$out/Local.java"
  d8 --min-api 30 --lib "$lib" --output "$d" "$d"/classes/demo/*/*.class
- aapt2 link -I "$lib" --manifest "$app/AndroidManifest.xml" -o "$d/base.apk"
+ aapt2 compile --dir "$app/res" -o "$d/res.zip"
+ aapt2 link "$d/res.zip" -I "$lib" --manifest "$app/AndroidManifest.xml" -o "$d/base.apk"
  (cd "$d" && zip -q base.apk classes.dex)
  zipalign -f 4 "$d/base.apk" "$d/app.apk"
  apksigner sign --ks test.jks --ks-pass pass:android --out Patang-Live.apk "$d/app.apk"

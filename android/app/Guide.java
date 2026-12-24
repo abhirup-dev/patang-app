@@ -51,7 +51,7 @@ public class Guide extends Service {
   },h);
   granted=Settings.canDrawOverlays(this);
   if(granted){
-   badge=new TextView(this);badge.setText("  Sharing · Stop  ");badge.setTextColor(Color.WHITE);badge.setTextSize(14);badge.setBackgroundColor(0xff991534);badge.setPadding(6,16,6,16);
+   badge=new TextView(this);badge.setText("  Connecting · Stop  ");badge.setTextColor(Color.WHITE);badge.setTextSize(14);badge.setBackgroundColor(0xff991534);badge.setPadding(6,16,6,16);
    badge.setOnClickListener(v->end("Stopped"));
    WindowManager.LayoutParams b=new WindowManager.LayoutParams(-2,-2,2038,WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,PixelFormat.TRANSLUCENT);
    b.gravity=Gravity.BOTTOM|Gravity.START;b.y=side;
@@ -64,11 +64,16 @@ public class Guide extends Service {
   h.postDelayed(this::tick,350);
   h.postDelayed(()->end("Session limit reached"),minutes*60000L);
  }
+ void updateBadge(long remaining){
+  if(badge==null||done)return;
+  String state=errors>0?"Reconnecting":sent>0?"Live on Mac":"Connecting";
+  badge.setText(String.format(java.util.Locale.ROOT,"  %s %d:%02d · Stop  ",state,remaining/60000,remaining/1000%60));
+ }
  void tick(){
   if(done)return;
   long remaining=deadline-SystemClock.elapsedRealtime();
   if(remaining<=0){end("Session limit reached");return;}
-  if(badge!=null)badge.setText(String.format(java.util.Locale.ROOT,"  Live %d:%02d · Stop  ",remaining/60000,remaining/1000%60));
+  updateBadge(remaining);
   h.postDelayed(this::tick,500);
   try(Image img=reader.acquireLatestImage()){
    if(!visible||busy.get())return;
@@ -110,7 +115,8 @@ public class Guide extends Service {
    h.post(()->{
     if(done)return;
     errors=0;if(b!=null){sent++;previous=grid;lastImage=SystemClock.elapsedRealtime();}
-    Main.status="Mac received "+sent+" frames. Overlay: "+granted;
+    updateBadge(Math.max(0,deadline-SystemClock.elapsedRealtime()));
+    Main.status="Mac received "+sent+" frames · No local recording";
 
     if(!visible||!granted||reply==null||!reply.matches("[0-9]{1,4} [0-9]{1,4}")){hide();return;}
     String[] parts=reply.split(" ");
@@ -119,8 +125,9 @@ public class Guide extends Service {
    });
   }catch(Exception e){h.post(()->{
    if(done)return;hide();Main.status="Mac unavailable: "+e.getClass().getSimpleName();
-   if(badge!=null)badge.setText("  Offline · Stop  ");
-   if(++errors>=3)end(Main.status);
+   errors++;
+   updateBadge(Math.max(0,deadline-SystemClock.elapsedRealtime()));
+   if(errors>=3)end("Mac connection failed");
   });}finally{if(b!=null)b.recycle();busy.set(false);}
  }
  void hide(){
@@ -165,7 +172,8 @@ public class Guide extends Service {
   if(badge!=null)wm.removeView(badge);
   if(display!=null)display.release();if(reader!=null)reader.close();if(mp!=null)mp.stop();
   worker.shutdownNow();
-  Main.active=false;Main.status=reason+". Mac received "+sent+" frames.";
+  Main.active=false;Main.status=reason+". Mac received "+sent+" frames. No video saved.";
+  android.widget.Toast.makeText(this,Main.status,android.widget.Toast.LENGTH_LONG).show();
   super.onDestroy();
  }
 }

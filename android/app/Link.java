@@ -13,6 +13,14 @@ final class Link {
   TrustManagerFactory tm=TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());tm.init(trust);
   SSLContext tls=SSLContext.getInstance("TLS");tls.init(null,tm.getTrustManagers(),null);sockets=tls.getSocketFactory();
  }
+ void checkReceiver() throws Exception{
+  // Check the pinned receiver without requesting projection or sending an image.
+  try(SSLSocket socket=(SSLSocket)sockets.createSocket()){
+   socket.connect(new InetSocketAddress(Local.HOST,18765),3500);
+   socket.setSoTimeout(3500);
+   socket.startHandshake();
+  }
+ }
  volatile HttpsURLConnection current;
  String send(byte[] frame,String id,int seq,boolean overlay) throws Exception{
   HttpsURLConnection c=(HttpsURLConnection)new URL("https://"+Local.HOST+":18765/"+id+"/"+seq+"/"+(overlay?1:0)).openConnection(Proxy.NO_PROXY);
